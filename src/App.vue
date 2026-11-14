@@ -1,7 +1,7 @@
 <template>
   <v-layout class="flex-column">
     <v-theme-provider :theme="settings.themeLight ? 'light' : 'dark'">
-      <v-app-bar density="compact" v-if="authorized">
+      <v-app-bar density="compact" v-if="authorized && onLine">
         <v-app-bar-nav-icon variant="text" class="toggler" @click.stop="drawer = !drawer">
           &equiv;
         </v-app-bar-nav-icon>
@@ -55,7 +55,7 @@
         class="mx-auto text-center mt-12 rounded-0"
         :subtitle="_t('Updated at') + ' : ' + updated_at"
         style="width:-webkit-fill-available;" 
-        v-if="showMeteo && authorized"
+        v-if="showMeteo && authorized && onLine"
         :color="settings.themeLight ? '#e9eee6' : '#2c2e2b'"
       >
         <template v-slot:title>
@@ -299,7 +299,7 @@
         </div>
         </v-card-text>
       </v-card>
-      <v-card v-if="!showMeteo && authorized" class="text-center mt-12">
+      <v-card v-if="!showMeteo && authorized && onLine" class="text-center mt-12">
         <iframe :src="videoSrc" 
           width="95%" height="600" 
           frameBorder="0" 
@@ -310,36 +310,35 @@
         </iframe>
       </v-card>
 
-      <v-card v-if="!authorized">
-        <div v-if="!onLine" class="pa-5">
-          <v-card
-            variant="elevated"
-            class="mx-auto"
-            :subtitle="_t('Please check internet connection and restart app')"
-            :title="_t('Offline')"
-          >
-            <template v-slot:actions>
-              <v-btn :text="_t('Close')" @click="switchOff"></v-btn>
-            </template>
-          </v-card>
-        </div>
-        <div v-else>
-          <v-form @submit.prevent="register" class="mt-14 text-center">
-            <p class="font-weight-black text-center">{{ _t('Application registration') }}</p>
-            <v-text-field 
-            :label="_t('Application key')"
-              type="text"
-              v-model="app_key"
-              :error-messages="errors.app_key"
-            >           
-            </v-text-field>
-            <v-btn class="mt-2" type="submit"> {{ _t('Register') }}</v-btn>
-          </v-form>
-          <p class="pa-6">
-            {{ _t("This application is provided 'as is'. The developer is not liable for any direct or indirect damages arising from the use or inability to use this application. We do not guarantee that the application will function uninterrupted or error-free") }}. 
-          </p>
-        </div>
+      <v-card v-if="!authorized && onLine && !loader">
+        <v-form @submit.prevent="register" class="mt-14 text-center">
+          <p class="font-weight-black text-center">{{ _t('Application registration') }}</p>
+          <v-text-field 
+          :label="_t('Application key')"
+            type="text"
+            v-model="app_key"
+            :error-messages="errors.app_key"
+          >           
+          </v-text-field>
+          <v-btn class="mt-2" type="submit"> {{ _t('Register') }}</v-btn>
+        </v-form>
+        <p class="pa-6">
+          {{ _t("This application is provided 'as is'. The developer is not liable for any direct or indirect damages arising from the use or inability to use this application. We do not guarantee that the application will function uninterrupted or error-free") }}. 
+        </p>
       </v-card>
+
+      <v-card
+        v-if="!onLine"
+        variant="elevated"
+        class="ma-5"
+        :subtitle="_t('Please check internet connection and restart app')"
+        :title="_t('Offline')"
+      >
+        <template v-slot:actions>
+          <v-btn :text="_t('Close')" @click="switchOff"></v-btn>
+        </template>
+      </v-card>
+
       <v-overlay
         :model-value="loader"
         class="align-center justify-center"
@@ -415,13 +414,12 @@
         device: null,
         regData: {},
         errors: {},
-        onLine: false
+        networkError: {}
       }
     },
     async mounted() {
       this.updateSettings();
       this.setLanguage();
-      this.onLine = window.navigator.onLine;
       if (this.onLine) {
         if(!this.authorized) {
           await this.auth();
@@ -438,6 +436,7 @@
     methods: {
       async getWxData() {
         this.loader = true;
+        this.networkError = {};
           try {
             const response = await axios(CONFIG.weatherUrl);
             this.wxData = response.data.all.data;
@@ -445,14 +444,15 @@
               hour: '2-digit',
               minute: '2-digit',
               hour12: false
-            })
+            });
             this.updateHistory(response.data.history);
           } catch (error) {
-            console.error(this._t('Error fetching weather data:'), error);
+            this.networkError = error;
           }
           this.loader = false;
       },
       async getNews() {
+        this.networkError = {};
         try {
           const response = await axios.post(CONFIG.newsUrl);
           this.news_image = findOrFail(response, 'data.active_stickers.0.attachments.0.media.path');
@@ -461,7 +461,7 @@
             this.news_image = this.news_image.replace('public', CONFIG.imgUrlReplacementString);
           }
         } catch (error) {
-          console.error(this._t('Error fetching data:'), error);
+          this.networkError = error;
         }
       },
       updateHistory(payload) {
@@ -566,6 +566,7 @@
         }
       },
       async auth() {
+        this.networkError = {};
         if (isEmpty(this.device)) {
           this.device = structuredClone(CONFIG.defaultDevice);
         }
@@ -575,7 +576,7 @@
           const response = await axios(CONFIG.regUrl + '/' + this.device.uuid + '/' + CONFIG.appId);
           this.regData = response.data?.regData;
         } catch (error) {
-          console.error(this._t('Error fetching weather data:'), error);
+          this.networkError = error;
         }
         this.loader = false;
         this.authorized = !isEmpty(this.regData?.customer);
@@ -915,6 +916,13 @@
             'width:100%;transform:translateX(0%)' : 
             'width:360px;transform:translateX(-1px)';
         }
+      },
+      onLine() {
+        let deviceIsOnline, errNetwork, isNotBrowser;
+        deviceIsOnline = window.navigator.onLine;
+        errNetwork = (findOrFail(this.networkError, 'code') === 'ERR_NETWORK');
+        //isNotBrowser = (findOrFail(this.device, 'model') !== 'Browser'); //TODO
+        return deviceIsOnline && !errNetwork;
       }
     },
     watch: {
