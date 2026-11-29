@@ -116,6 +116,11 @@ body {
     cursor: pointer;
 }
 
+.link-icon-top {
+    position: relative;
+    top: -10px;
+}
+
 .chart-link {
     background-image: url(chart.png);
     background-repeat: no-repeat;
@@ -127,6 +132,12 @@ body {
 
 .toggler {
     font-size: 2em;
+}
+
+.changes-block {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 2em;
 }
 
 .theme-dark .toggler:hover, .theme-dark {

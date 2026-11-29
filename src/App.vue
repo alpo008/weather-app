@@ -148,11 +148,11 @@
                 </div>
               </div>
               <div class="border-md flex-grow-1">
-                    <div class="link-icon-left chart-link pt-l-4" 
-                      @click="showChart('solar')" 
-                      :title="_t('Show chart')"
-                    >
-                    </div>
+                <div class="link-icon-left chart-link pt-l-4" 
+                  @click="showChart('solar')" 
+                  :title="_t('Show chart')"
+                >
+                </div>
                 <div class="font-weight-medium">
                   {{ _t('Solar and UVI') }}
                 </div>
@@ -280,6 +280,117 @@
                   </div>
                 </div>
               </div>
+
+              <div class="border-md flex-grow-1">
+                <div class="font-weight-medium">
+                  {{ _t('Water') }} 
+                </div>
+                <div class="d-flex flex-grow-1 flex-nowrap justify-space-between pa-1">
+                  <div class="temp-box">
+                    <div class="link-icon-left link-icon-top chart-link pt-l-4" 
+                      @click="showChart('water_temperature')" 
+                      :title="_t('Show chart')"
+                    >
+                    </div>
+                    <div class="font-weight-medium">
+                      {{ _t('Temperature') }}
+                    </div>
+                    <div class="wx-parameter">
+                      {{ water_temperature }} 
+                      <span class="text-unit">
+                        {{ temperature_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per day') }}
+                      <span class="text-green">
+                        {{ water_temperature_per_day }} {{ water_temperature_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per week') }}
+                      <span class="text-green">
+                        {{ water_temperature_per_week }} {{ water_temperature_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per month') }}
+                      <span class="text-green">
+                        {{ water_temperature_per_month }} {{ water_temperature_unit }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="temp-box">
+                    <div class="link-icon-left link-icon-top chart-link pt-l-4" 
+                      @click="showChart('ice_thickness')" 
+                      :title="_t('Show chart')"
+                    >
+                    </div>
+                    <div class="font-weight-medium">
+                      {{ _t('Thickness') }}
+                    </div>
+                    <div class="wx-parameter">
+                      {{ ice_thickness }} 
+                      <span class="text-unit">
+                        {{ ice_thickness_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per day') }}
+                      <span class="text-green">
+                        {{ ice_thickness_per_day }} {{ ice_thickness_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per week') }}
+                      <span class="text-green">
+                        {{ ice_thickness_per_week }} {{ ice_thickness_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per month') }}
+                      <span class="text-green">
+                        {{ ice_thickness_per_month }} {{ ice_thickness_unit }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="temp-box">
+                    <div class="link-icon-left link-icon-top chart-link" 
+                      @click="showChart('water_level')" 
+                      :title="_t('Show chart')"
+                    >
+                    </div>
+                    <div class="font-weight-medium">
+                      {{ _t('Level') }}
+                    </div>
+                    <div class="wx-parameter">
+                      {{ water_level }} 
+                      <span class="text-unit">
+                        {{ water_level_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per day') }}
+                      <span class="text-green">
+                        {{ water_level_per_day }} {{ water_level_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per week') }}
+                      <span class="text-green">
+                        {{ water_level_per_week }} {{ water_level_unit }}
+                      </span>
+                    </div>
+                    <div class="changes-block">
+                      {{ _t('Per month') }}
+                      <span class="text-green">
+                        {{ water_level_per_month }} {{ water_level_unit }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="d-flex flex-wrap" v-if="chartMode && authorized">
               <div class="d-flex flex-grow-1 flex-nowrap justify-space-between pa-1">
@@ -292,7 +403,7 @@
                   style="font-size:2em;right:-24px;top:64px;"
                   >
                 </v-btn>
-                <LineChart :history="dataset" />
+                <LineChart :history="dataset" :type="chartType" />
               </div>
             </div>
           </div>
@@ -395,10 +506,12 @@
       return {
         wxData: null,
         historyData: null,
+        hydrometryData: null,
         timer: '',
         updated_at: "",
         showMeteo: false,
         chartMode: false,
+        chartType: 'default',
         dataset: null,
         settings: {
           themeLight: false,
@@ -446,6 +559,7 @@
               hour12: false
             });
             this.updateHistory(response.data.history);
+            this.updateHydrometry(response.data.hydrometry);
           } catch (error) {
             this.networkError = error;
           }
@@ -470,6 +584,14 @@
           this.historyData = payload?.data;
           this.historyData.updated_at = Date.now();
           STORAGE.setItem('history', JSON.stringify(this.historyData));
+        }
+      },
+      updateHydrometry(payload) {
+        this.hydrometryData = JSON.parse(STORAGE.getItem('hydrometry'));
+        if (!this.hydrometry_is_ready) {
+          this.hydrometryData = payload;
+          this.hydrometryData.updated_at = Date.now();
+          STORAGE.setItem('hydrometry', JSON.stringify(this.hydrometryData));
         }
       },
       setLanguage() {
@@ -527,6 +649,7 @@
         if (wx_param === null) {
           this.chartMode = false;
         } else {
+          this.chartType = wx_param ?? 'default';
           switch (wx_param) {
             case 'temperature' :
               this.dataset = this.temperature_history;
@@ -545,6 +668,15 @@
               break;
             case "rainfall":
               this.dataset = this.rainfall_history;
+              break;
+            case "water_temperature":
+              this.dataset = this.water_temperature_history;
+              break;
+            case "water_level":
+              this.dataset = this.water_level_history;
+              break;
+            case "ice_thickness":
+              this.dataset = this.ice_thickness_history;
               break;
             default:
               this.dataset = this.temperature_history;
@@ -606,6 +738,31 @@
     log(action) {
       let data = Object.assign(this.device, {action: action, api_key: CONFIG.globusApiKey});
       axios.post(CONFIG.loggerUrl, data).then(r => {});
+     },
+     dirToRumb(dir) {
+      let rumb = (dir / 1) + 11.25;
+      if (rumb > 360) {
+        rumb = rumb - 360;
+      }
+      let rumbs = {
+        0 :'N', 
+        1 : 'NNE', 
+        2 : 'NE', 
+        3 : 'ENE', 
+        4 : 'E', 
+        5 : 'ESE', 
+        6 : 'SE', 
+        7 : 'SSE', 
+        8 : 'S', 
+        9 : 'SSW', 
+        10 : 'SW', 
+        11 : 'WSW', 
+        12 : 'W', 
+        13 : 'WNW', 
+        14 : 'NW', 
+        15 : 'NNW'
+      };
+      return rumbs[Math.floor(rumb / 22.5)];
      }
     },
     computed: {
@@ -729,29 +886,69 @@
         if (isNaN(this.wind_direction)) {
           return "";
         }
-        let rumb = (this.wind_direction / 1) + 11.25;
-        if (rumb > 360) {
-          rumb = rumb - 360;
-        }
-        let rumbs = {
-          0 :'N', 
-          1 : 'NNE', 
-          2 : 'NE', 
-          3 : 'ENE', 
-          4 : 'E', 
-          5 : 'ESE', 
-          6 : 'SE', 
-          7 : 'SSE', 
-          8 : 'S', 
-          9 : 'SSW', 
-          10 : 'SW', 
-          11 : 'WSW', 
-          12 : 'W', 
-          13 : 'WNW', 
-          14 : 'NW', 
-          15 : 'NNW'
-        };
-        return rumbs[Math.floor(rumb / 22.5)];
+        return this.dirToRumb(this.wind_direction);
+      },
+      water_temperature() {
+       return findOrFail(this.hydrometryData, 'current.temp_local') ??
+        findOrFail(this.hydrometryData, 'current.temp_ext');
+      },
+      water_temperature_per_day() {
+        let change = findOrFail(this.hydrometryData, 'perDay.temp');
+        return change > 0 ? '+' + change : change;
+      },
+      water_temperature_per_week() {
+        let change = findOrFail(this.hydrometryData, 'perWeek.temp');
+        return change > 0 ? '+' + change : change;
+      },
+      water_temperature_per_month() {
+        let change = findOrFail(this.hydrometryData, 'perMonth.temp');
+        return change > 0 ? '+' + change : change;
+      },
+      water_temperature_unit() {
+        return findOrFail(this.hydrometryData, 'tempUnit') ?? CONFIG.defaultTemperatureUnit;
+      },
+      water_level() {
+       return (findOrFail(this.hydrometryData, 'current.level_headwater_iv') ??
+        findOrFail(this.hydrometryData, 'current.level_local')) ?? 
+        (findOrFail(this.hydrometryData, 'latest.level_headwater_iv') ??
+        findOrFail(this.hydrometryData, 'latest.level_local'));
+      },
+      water_level_per_day() {
+        let change = findOrFail(this.hydrometryData, 'perDay.level');
+        return change > 0 ? '+' + change : change;
+      },
+      water_level_per_week() {
+        let change = findOrFail(this.hydrometryData, 'perWeek.level');
+        return change > 0 ? '+' + change : change;
+      },
+      water_level_per_month() {
+        let change = findOrFail(this.hydrometryData, 'perMonth.level');
+        return change > 0 ? '+' + change : change;
+      },
+      water_level_unit() {
+        return this._t(findOrFail(this.hydrometryData, 'levelUnit') ?? CONFIG.defaultLevelUnit);
+      },
+      ice_thickness() {
+       return (findOrFail(this.hydrometryData, 'current.ice_thickness_ext') ??
+        findOrFail(this.hydrometryData, 'current.ice_thickness_local')) ?? 
+        (findOrFail(this.hydrometryData, 'latest.ice_thickness_ext') ??
+        findOrFail(this.hydrometryData, 'latest.ice_thickness_local'));
+      },
+      ice_thickness_per_day() {
+        let change = findOrFail(this.hydrometryData, 'perDay.ice_thickness');
+        return change > 0 ? '+' + change : change;
+      },
+      ice_thickness_per_week() {
+        let change = findOrFail(this.hydrometryData, 'perWeek.ice_thickness');
+        return change > 0 ? '+' + change : change;
+      },
+      ice_thickness_per_month() {
+        let change = findOrFail(this.hydrometryData, 'perMonth.ice_thickness');
+        return change > 0 ? '+' + change : change;
+      },
+      ice_thickness_unit() {
+        return this._t(findOrFail(this.hydrometryData, 'iceThicknessUnit') ?? 
+          CONFIG.defaultThicknessUnit);
       },
       history_is_ready() {
         if (this.historyData === null || this.historyData.updted_at === undefined) {
@@ -765,6 +962,9 @@
           return false;
         }
         return true;
+      },
+      hydrometry_is_ready() {
+        return !isEmpty(this.hydrometryData);
       },
       temperature_history() {
         let temperatureHistory = findOrFail(this.historyData, 'outdoor.temperature.list');
@@ -782,9 +982,27 @@
             {
               data:temperatureDataset,
               label: this._t('Temperature') + ', ' + this._t('℃'),  
-              borderColor: 'rgb(141, 172, 45)', 
-              backgroundColor: 'rgba(141, 172, 45, 0.3)',
-              pointRadius: 3
+              borderColor: '#eab308',               
+              backgroundColor: 'rgba(234, 179, 8, 0.12)',
+              fill: true,                          
+              borderWidth: 2,                      
+              tension: 0.35,                       
+              pointRadius: 0,                      
+              pointHoverRadius: 5,                 
+              pointHoverBackgroundColor: '#ffffff',
+              segment: {
+                borderColor: (ctx) => {
+                  
+                  const y0 = ctx.p0.parsed.y;
+                  const y1 = ctx.p1.parsed.y;
+                  return (y0 < 0 || y1 < 0) ? '#38bdf8' : '#eab308';
+                },
+                backgroundColor: (ctx) => {
+                  const y0 = ctx.p0.parsed.y;
+                  const y1 = ctx.p1.parsed.y;
+                  return (y0 < 0 || y1 < 0) ? 'rgba(56, 189, 248, 0.18)' : 'rgba(234, 179, 8, 0.14)';
+                }
+              }
             }
           ]
         };
@@ -805,9 +1023,14 @@
             {
               data:humidityDataset,
               label: this._t('Humidity')  + ', ' + this._t('%'), 
-              borderColor: 'rgb(141, 172, 45)', 
-              backgroundColor: 'rgba(141, 172, 45, 0.3)',
-              pointRadius: 3
+              borderColor: '#2dd4bf',               
+              backgroundColor: 'rgba(45, 212, 191, 0.14)',
+              fill: true,                          
+              borderWidth: 2,                      
+              tension: 0.35,                       
+              pointRadius: 0,                      
+              pointHoverRadius: 5,                 
+              pointHoverBackgroundColor: '#ffffff'
             }
           ]
         };
@@ -828,32 +1051,71 @@
             {
               data:pressureDataset,
               label: this._t('Pressure') + ', ' + this._t('mmHg'), 
-              borderColor: 'rgb(141, 172, 45)', 
-              backgroundColor: 'rgba(141, 172, 45, 0.3)',
-              pointRadius: 3
+              borderColor: '#34d399',               
+              backgroundColor: 'rgba(52, 211, 153, 0.14)',
+              fill: true,                          
+              borderWidth: 2,                      
+              tension: 0.35,                       
+              pointRadius: 0,                      
+              pointHoverRadius: 5,                 
+              pointHoverBackgroundColor: '#ffffff'
             }
           ]
         };
       },
       wind_history() {
         let windHistory = findOrFail(this.historyData, 'wind.wind_speed.list');
+        let windGustsHistory = findOrFail(this.historyData, 'wind.wind_gust.list');
+        let windDirectionsHistory = findOrFail(this.historyData, 'wind.wind_direction.list');
         let labels = [];
         let windDataset = [];
+        let windGustsDataset = [];
+        let windDirectionsDataset = [];
+        let windRumbsDataset = [];
+        let windDirectionUnit = findOrFail(this.historyData, 'wind.wind_direction.unit');
+        let windDirectionLabel = this._t('Direction');
         Object.keys(windHistory).forEach(key => {
           if (!isNaN(key)) {
             labels.push(moment.unix(key).format("DD.MM HH:mm"));
             windDataset.push(parseFloat(windHistory[key]));
+            windGustsDataset.push(parseFloat(windGustsHistory[key]));
+            windDirectionsDataset.push(parseFloat(windDirectionsHistory[key]));
+            windRumbsDataset.push(this.dirToRumb(windDirectionsHistory[key]));
           }
         });
         return {
           'labels':labels,
           'datasets': [
             {
-              data:windDataset,
+              data: windDataset,
+              directions: windDirectionsDataset,
+              directionUnit: windDirectionUnit,
+              directionLabel: windDirectionLabel,
+              rumbs: windRumbsDataset,
               label: this._t('Wind') + ', ' + this._t('m/s'), 
-              borderColor: 'rgb(141, 172, 45)', 
-              backgroundColor: 'rgba(141, 172, 45, 0.3)',
-              pointRadius: 3
+              borderColor: '#60a5fa',       
+              backgroundColor: 'rgba(96, 165, 250, 0.16)',
+              fill: true,                   
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#ffffff',
+              order: 2
+            },
+            {
+              data:windGustsDataset,
+              label: this._t('Wind gust') + ', ' + this._t('m/s'), 
+              borderColor: '#f43f5e',       
+              backgroundColor: 'transparent',
+              fill: false,                  
+              borderWidth: 1.5,             
+              borderDash: Array.of(4, 3),   
+              tension: 0.2,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#f43f5e',
+              order: 1  
             }
           ]
         };
@@ -874,9 +1136,14 @@
             {
               data:rainfallDataset,
               label: this._t('Rain') + ', ' + this._t('mm'),  
-              borderColor: 'rgb(141, 172, 45)', 
-              backgroundColor: 'rgba(141, 172, 45, 0.3)',
-              pointRadius: 3
+              borderColor: '#38bdf8',                 //
+              backgroundColor: 'rgba(56, 189, 248, 0.20)', 
+              fill: true,
+              stepped: true,                          
+              borderWidth: 2,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#ffffff'
             }
           ]
         };
@@ -899,12 +1166,149 @@
             {
               data:solarDataset,
               label: this._t('Illumination') + ', ' + this._t('lx'), 
-              borderColor: 'rgb(141, 172, 45)', 
-              backgroundColor: 'rgba(141, 172, 45, 0.3)',
-              pointRadius: 3
+              borderColor: '#fb923c',
+              backgroundColor: 'rgba(251, 146, 60, 0.16)',
+              fill: true,
+              borderWidth: 2,
+              tension: 0.2,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#ffffff'
             }
           ]
         }
+      },
+      water_temperature_history() {
+        if (!this.hydrometry_is_ready) {
+          return null;
+        }
+        let hydrometryHistory = findOrFail(this.hydrometryData, 'history');
+        let waterTemperatureDataset = [];
+        let labels = [];
+        Object.keys(hydrometryHistory).forEach(key => {
+        if (!isNaN(key)) {
+          let dateTime = findOrFail(hydrometryHistory, key + '.updated_at');
+          let value = findOrFail(hydrometryHistory, key + '.temp_local');
+          labels.push(moment(dateTime).format("DD.MM HH:mm"));
+          waterTemperatureDataset.push(parseFloat(value));
+        }
+      });
+        return {
+          'labels':labels,
+          'datasets': [
+            {
+              data: waterTemperatureDataset,
+              label: this._t('Water temperature') + ', ' + this._t('℃'),  
+              borderColor: '#06b6d4',               
+              backgroundColor: 'rgba(6, 182, 212, 0.15)',
+              fill: true,                          
+              borderWidth: 2,                      
+              tension: 0.35,                       
+              pointRadius: 0,                      
+              pointHoverRadius: 5,                 
+              pointHoverBackgroundColor: '#ffffff',
+              spanGaps: true
+            }
+          ]
+        };
+      },
+      water_level_history() {
+        if (!this.hydrometry_is_ready) {
+          return null;
+        }
+        let hydrometryHistory = findOrFail(this.hydrometryData, 'history');
+        let labels = [];
+        let kimLevelDataset = [];
+        let localLevelDataset = [];
+        Object.keys(hydrometryHistory).forEach(key => {
+          if (!isNaN(key)) {
+            let dateTime = findOrFail(hydrometryHistory, key + '.created_at');
+            let valueIv = findOrFail(hydrometryHistory, key + '.level_headwater_iv');
+            let valueLocal = findOrFail(hydrometryHistory, key + '.level_local');
+            labels.push(moment(dateTime).format("DD.MM HH:mm"));
+            kimLevelDataset.push(valueIv);
+            localLevelDataset.push(valueLocal);
+          }
+        });
+        return {
+          'labels':labels,
+          'datasets': [
+            {
+              data: kimLevelDataset,
+              label: this._t('Waterworks headwater level') + ', ' + this._t('cm'),  
+              borderColor: '#a78bfa',
+              backgroundColor: 'transparent',
+              fill: false,
+              borderWidth: 2,
+              borderDash: [6, 4],
+              tension: 0.3,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              spanGaps: 1000 * 60 * 60 * 72 
+            },
+            {
+              data: localLevelDataset,
+              label: this._t('Measured level') + ', ' + this._t('cm'),  
+              borderColor: '#38bdf8',               // Яркий небесно-голубой
+              backgroundColor: 'rgba(56, 189, 248, 0.14)',
+              fill: true,                           // Заливка только у основного графика
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              spanGaps: true
+            }
+          ]
+        };
+      },
+      ice_thickness_history() {
+        if (!this.hydrometry_is_ready) {
+          return null;
+        }
+        let hydrometryHistory = findOrFail(this.hydrometryData, 'history');
+        let labels = [];
+        let localThicknessDataset = [];
+        let externalThicknessDataset = [];
+        Object.keys(hydrometryHistory).forEach(key => {
+          if (!isNaN(key)) {
+            let dateTime = findOrFail(hydrometryHistory, key + '.created_at');
+            let valueLocal = findOrFail(hydrometryHistory, key + '.ice_thickness_local');
+            let valueExternal = findOrFail(hydrometryHistory, key + '.ice_thickness_ext');
+            labels.push(moment(dateTime).format("DD.MM HH:mm"));
+            localThicknessDataset.push(valueLocal);
+            externalThicknessDataset.push(valueExternal);
+          }
+        });
+        return {
+          'labels':labels,
+          'datasets': [
+            {
+              data: localThicknessDataset,
+              label: this._t('Measured ice thickness') + ', ' + this._t('cm'),  
+              borderColor: '#a78bfa',
+              backgroundColor: 'transparent',
+              fill: false,
+              borderWidth: 2,
+              borderDash: [6, 4],
+              tension: 0.3,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              spanGaps: 1000 * 60 * 60 * 72 
+            },
+            {
+              data: localLevelDataset,
+              label: this._t('Third party') + ', ' + this._t('cm'),  
+              borderColor: '#38bdf8',               // Яркий небесно-голубой
+              backgroundColor: 'rgba(56, 189, 248, 0.14)',
+              fill: true,                           // Заливка только у основного графика
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              spanGaps: true
+            }
+          ]
+        };
       },
       drawerStyle() {
         if(this.drawer) {
