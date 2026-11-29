@@ -132,7 +132,7 @@ body {
 .changes-block {
     display: flex;
     justify-content: space-between;
-    padding: 0 2em;
+    padding: 0 1em;
 }
 
 .theme-dark .toggler:hover, .theme-dark {

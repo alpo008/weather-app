@@ -1,7 +1,7 @@
 <template>
   <v-layout class="flex-column">
     <v-theme-provider :theme="settings.themeLight ? 'light' : 'dark'">
-      <v-app-bar density="compact" v-if="authorized && onLine">
+      <v-app-bar density="compact" v-if="authorized && onLine && !serverUnavailable">
         <v-app-bar-nav-icon variant="text" class="toggler" @click.stop="drawer = !drawer">
           &equiv;
         </v-app-bar-nav-icon>
@@ -24,7 +24,7 @@
               @click="startMeteo" 
               style="justify-content: start;"
             >
-              {{ showMeteo ? _t('Web camera') : _t('Meteostation') }}
+              {{ showMeteo ? _t('Webcam') : _t('Weather station') }}
             </v-btn>
           </v-list-item>
           <v-list-item>
@@ -55,13 +55,13 @@
         class="mx-auto text-center mt-12 rounded-0"
         :subtitle="_t('Updated at') + ' : ' + updated_at"
         style="width:-webkit-fill-available;" 
-        v-if="showMeteo && authorized && onLine"
+        v-if="showMeteo && authorized && onLine && !serverUnavailable"
         :color="settings.themeLight ? '#f1f5f9' : '#121418'"
       >
         <template v-slot:title>
-          <span class="font-weight-black">{{ _t('Our meteostation') }}</span>
+          <span class="font-weight-black">{{ _t('Our weather station') }}</span>
         </template>
-        <v-card-text class="pa-3">
+        <v-card-text class="pa-1">
         <div class="weather">
           <div> 
             <div class="d-flex flex-wrap" v-if="!chartMode">
@@ -70,10 +70,10 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-3 flex-grow-1 position-relative"
+              class="pa-1 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
-              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between pa-1">
+              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between">
                 <div class="temp-box">
                   <div class="link-icon-left chart-link" 
                     @click="showChart('temperature')" 
@@ -125,7 +125,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-3 flex-grow-1 position-relative"
+              class="pa-1 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div class="link-icon-left chart-link pt-l-4" 
@@ -136,7 +136,7 @@
               <div class="font-weight-medium">
                 {{ _t('Pressure') }} 
               </div>
-              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between pa-1">
+              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between">
                 <div class="temp-box">
                   <div>
                     {{ _t('Absolute') }}
@@ -166,7 +166,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-3 flex-grow-1 position-relative"
+              class="pa-1 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div class="link-icon-left chart-link pt-l-4" 
@@ -177,10 +177,10 @@
               <div class="font-weight-medium">
                 {{ _t('Solar and UVI') }}
               </div>
-              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between pa-1">
+              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between">
                 <div class="temp-box">
                   <div>
-                    {{ _t('Illumination') }}
+                    {{ _t('Illuminance') }}
                   </div>
                   <div class="wx-parameter">
                     {{ solar_rounded.value }}
@@ -207,7 +207,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-3 flex-grow-1 position-relative"
+              class="pa-1 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div class="link-icon-left chart-link pt-l-4" 
@@ -218,7 +218,7 @@
               <div class="font-weight-medium">
                 {{ _t('Wind') }}
               </div>
-              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between pa-1">
+              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between">
                 <div class="temp-box">
                   <div>
                     {{ _t('Speed') }}
@@ -230,7 +230,7 @@
                     </span>
                   </div>
                   <div class="wind-gust-small">
-                    {{ _t('Gust') }}
+                    {{ _t('Gusts up to') }}
                     <span class="text-blue-custom">
                       {{ wind_gust }} {{ wind_speed_unit }}
                     </span>
@@ -245,7 +245,7 @@
                 </div>
                 <div class="temp-box wind-gust-large">
                   <div>
-                    {{ _t('Gust') }}
+                    {{ _t('Gusts up to') }}
                   </div>
                   <div class="wx-parameter">
                     {{ wind_gust }}
@@ -261,7 +261,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-3 flex-grow-1 position-relative"
+              class="pa-1 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div
@@ -285,7 +285,7 @@
                   </div>
                 </div>
 
-                <v-divider vertical class="mx-2"></v-divider>
+<!--                 <v-divider vertical class="mx-2"></v-divider> -->
 
                 <div class="temp-box px-2 text-body-2" style="min-width: 140px;">
                   <div class="d-flex justify-space-between py-1">
@@ -314,14 +314,15 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-3 flex-grow-1 position-relative"
+              class="pa-1 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
+              v-if="hydrometry_is_ready && (show_water_temperature || show_water_level || show_ice_thickness)"
             >
               <div class="font-weight-medium">
-                {{ _t('Water') }} 
+                {{ water_block_label }} 
               </div>
-              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between pa-1">
-                <div class="temp-box">
+              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between">
+                <div class="temp-box" v-if="show_water_temperature">
                   <div class="link-icon-left link-icon-top chart-link pt-l-4" 
                     @click="showChart('water_temperature')" 
                     :title="_t('Show chart')"
@@ -336,19 +337,19 @@
                       {{ temperature_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="water_temperature_per_day !== null">
                     {{ _t('Per day') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ water_temperature_per_day }} {{ water_temperature_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="water_temperature_per_week !== null">
                     {{ _t('Per week') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ water_temperature_per_week }} {{ water_temperature_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="water_temperature_per_month !== null">
                     {{ _t('Per month') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ water_temperature_per_month }} {{ water_temperature_unit }}
@@ -356,7 +357,7 @@
                   </div>
                 </div>
 
-                <div class="temp-box">
+                <div class="temp-box" v-if="show_ice_thickness">
                   <div class="link-icon-left link-icon-top chart-link pt-l-4" 
                     @click="showChart('ice_thickness')" 
                     :title="_t('Show chart')"
@@ -365,33 +366,33 @@
                   <div class="font-weight-medium">
                     {{ _t('Thickness') }}
                   </div>
-                  <div class="wx-parameter">
+                  <div class="wx-parameter" v-if="!!ice_thickness">
                     {{ ice_thickness }} 
                     <span class="text-unit">
                       {{ ice_thickness_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="!!ice_thickness_per_day">
                     {{ _t('Per day') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ ice_thickness_per_day }} {{ ice_thickness_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="!!ice_thickness_per_week">
                     {{ _t('Per week') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ ice_thickness_per_week }} {{ ice_thickness_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="!!ice_thickness_per_month">
                     {{ _t('Per month') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ ice_thickness_per_month }} {{ ice_thickness_unit }}
                     </span>
                   </div>
                 </div>
-                <div class="temp-box">
-                  <div class="link-icon-left link-icon-top chart-link" 
+                <div class="temp-box" v-if="show_water_level">
+                  <div class="link-icon-right link-icon-top chart-link" 
                     @click="showChart('water_level')" 
                     :title="_t('Show chart')"
                   >
@@ -405,19 +406,19 @@
                       {{ water_level_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="water_level_per_day !== null">
                     {{ _t('Per day') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ water_level_per_day }} {{ water_level_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="water_level_per_week !== null">
                     {{ _t('Per week') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ water_level_per_week }} {{ water_level_unit }}
                     </span>
                   </div>
-                  <div class="changes-block">
+                  <div class="changes-block" v-if="water_level_per_month !== null">
                     {{ _t('Per month') }}
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ water_level_per_month }} {{ water_level_unit }}
@@ -450,7 +451,7 @@
       </v-card>
       <!-- Карточка: Веб-камера -->
       <v-card
-        v-if="!showMeteo && authorized && onLine"
+        v-if="!showMeteo && authorized && onLine && !serverUnavailable"
         class="text-center mt-12 rounded-0 pa-2"
         :color="settings.themeLight ? '#f1f5f9' : '#121418'"
       >
@@ -465,7 +466,7 @@
       </v-card>
       <!-- Карточка: Регистрация -->
       <v-card
-        v-if="!authorized && onLine && !loader"
+        v-if="!authorized && onLine && !loader && !serverUnavailable"
         class="mx-auto mt-16 pa-6 rounded-lg"
         max-width="460"
         elevation="2"
@@ -490,12 +491,13 @@
       </v-card>
       <!-- Карточка: Ошибка подключения -->
       <v-card
-        v-if="!onLine"
+        v-if="!onLine || serverUnavailable"
         class="mx-auto mt-16 pa-6 rounded-lg"
         max-width="460"
         elevation="2"
         :color="settings.themeLight ? '#ffffff' : '#1e2229'"
-        :subtitle="_t('Please check internet connection and restart app')"
+        :subtitle="onLine ? _t('Server is unavailable. Please try again later') : 
+          _t('Please check your internet connection and restart the app')"
         :title="_t('Offline')"
       >
         <template v-slot:actions>
@@ -580,12 +582,21 @@
         device: null,
         regData: {},
         errors: {},
-        networkError: {}
+        networkError: {},
+        deviceIsOnline: true
       }
     },
     async mounted() {
       this.updateSettings();
       this.setLanguage();
+
+      this.updateConnectionStatus();
+
+      document.addEventListener('online', this.updateConnectionStatus, false);
+      document.addEventListener('offline', this.updateConnectionStatus, false);
+      window.addEventListener('online', this.updateConnectionStatus);
+      window.addEventListener('offline', this.updateConnectionStatus);
+
       if (this.onLine) {
         if(!this.authorized) {
           await this.auth();
@@ -595,6 +606,12 @@
           this.getNews();
         }
       }
+    },
+    beforeUnmount() {
+      document.removeEventListener('online', this.updateConnectionStatus, false);
+      document.removeEventListener('offline', this.updateConnectionStatus, false);
+      window.removeEventListener('online', this.updateConnectionStatus);
+      window.removeEventListener('offline', this.updateConnectionStatus);
     },
     beforeDestroy() {
       clearInterval(this.timer);
@@ -640,12 +657,7 @@
         }
       },
       updateHydrometry(payload) {
-        this.hydrometryData = JSON.parse(STORAGE.getItem('hydrometry'));
-        if (!this.hydrometry_is_ready) {
           this.hydrometryData = payload;
-          this.hydrometryData.updated_at = Date.now();
-          STORAGE.setItem('hydrometry', JSON.stringify(this.hydrometryData));
-        }
       },
       setLanguage() {
         if (this.settings.language.length > 1) {
@@ -816,9 +828,28 @@
         15 : 'NNW'
       };
       return rumbs[Math.floor(rumb / 22.5)];
-     }
+     },
+     updateConnectionStatus() {
+        if (typeof navigator !== 'undefined' && navigator.connection && window.Connection) {
+          this.deviceIsOnline = navigator.connection.type !== window.Connection.NONE;
+        } else {
+          this.deviceIsOnline = window.navigator.onLine;
+        }
+      }
     },
     computed: {
+      hydrometry_is_ready() {
+        return !isEmpty(this.hydrometryData);
+      },
+      show_water_temperature() {
+        return findOrFail(this.hydrometryData, 'display.temperature') === '1';
+      },
+      show_water_level() {
+        return findOrFail(this.hydrometryData, 'display.level') === '1';
+      },
+      show_ice_thickness() {
+        return findOrFail(this.hydrometryData, 'display.thickness') === '1';
+      },
       temperature_out() {
         return findOrFail(this.wxData, 'outdoor.temperature.value');
       },
@@ -940,6 +971,9 @@
           return "";
         }
         return this.dirToRumb(this.wind_direction);
+      },
+      water_block_label() {
+        return this.show_ice_thickness ? this._t('Ice') : this._t('Water');
       },
       water_temperature() {
        return findOrFail(this.hydrometryData, 'current.temp_local') ??
@@ -1158,7 +1192,7 @@
             },
             {
               data:windGustsDataset,
-              label: this._t('Wind gust') + ', ' + this._t('m/s'), 
+              label: this._t('Gusts up to') + ', ' + this._t('m/s'), 
               borderColor: '#f43f5e',       
               backgroundColor: 'transparent',
               fill: false,                  
@@ -1218,7 +1252,7 @@
           'datasets': [
             {
               data:solarDataset,
-              label: this._t('Illumination') + ', ' + this._t('lx'), 
+              label: this._t('Illuminance') + ', ' + this._t('lx'), 
               borderColor: '#fb923c',
               backgroundColor: 'rgba(251, 146, 60, 0.16)',
               fill: true,
@@ -1288,7 +1322,7 @@
           'datasets': [
             {
               data: kimLevelDataset,
-              label: this._t('Waterworks headwater level') + ', ' + this._t('cm'),  
+              label: this._t('Reservoir upper pool level') + ', ' + this._t('cm'),  
               borderColor: '#a78bfa',
               backgroundColor: 'transparent',
               fill: false,
@@ -1349,7 +1383,7 @@
               spanGaps: 1000 * 60 * 60 * 72 
             },
             {
-              data: localLevelDataset,
+              data: externalThicknessDataset,
               label: this._t('Third party') + ', ' + this._t('cm'),  
               borderColor: '#38bdf8',               // Яркий небесно-голубой
               backgroundColor: 'rgba(56, 189, 248, 0.14)',
@@ -1375,11 +1409,10 @@
         }
       },
       onLine() {
-        let deviceIsOnline, errNetwork, isNotBrowser;
-        deviceIsOnline = window.navigator.onLine;
-        errNetwork = (findOrFail(this.networkError, 'code') === 'ERR_NETWORK');
-        //isNotBrowser = (findOrFail(this.device, 'model') !== 'Browser'); //TODO
-        return deviceIsOnline && !errNetwork;
+        return this.deviceIsOnline;
+      },
+      serverUnavailable() {
+        return this.deviceIsOnline && (this.networkError?.name === 'AxiosError');
       }
     },
     watch: {
