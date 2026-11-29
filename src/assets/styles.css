@@ -32,19 +32,13 @@ body {
 }
 
 .wx-parameter {
-    font-size: 35px;
-    font-weight: 700;
-    height: auto;
-    line-height: 52.5px;
+    font-size: 1.75rem; 
+    font-weight: 700; 
+    line-height: 1.2;
 }
 
 .text-small {
     color: rgb(110, 115, 118);
-}
-
-.text-green {
-    color: rgb(141, 172, 45);
-    margin-right: 1px;
 }
 
 .wind-rumb {
@@ -60,7 +54,8 @@ body {
 .text-unit {
     font-size: 14px;
     line-height: 28px;
-    color: rgb(159, 160, 163);
+    color: black;
+    opacity: 0.8;
     vertical-align: text-top;
 }
 
@@ -144,6 +139,11 @@ body {
     background-color: darkslategrey;
 }
 
+.v-theme--dark .text-unit {
+    color: inherit; 
+    opacity: 0.72;
+}
+
 .v-theme-light .toggler:hover, .v-theme-light {
     background-color: rgba(200, 200, 200, 0.2);
 }
@@ -157,6 +157,21 @@ body {
 }
 .wind-gust-large {
     display: block;
+}
+.wind-dir-text {
+    position: absolute;
+    inset: 0px;
+    display: flex;
+    justify-content: center;
+    line-height: 1.8;
+    align-items: center;
+    padding-top: 25px;
+}
+.wind-dir-container {
+    position: relative; 
+    width: 130px; 
+    height: 130px; 
+    margin: 0 auto;
 }
 
 /*    R U N N I N G  L I N E    */
