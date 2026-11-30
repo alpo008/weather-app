@@ -23,6 +23,7 @@ const translations = {
         "lx" : "лк",
         "mm" : "мм",
         "mmHg" : "мм рт. ст.",
+        "Measured": "Измеренная",
         "Measured ice thickness": "Измеренная толщина",
         "Measured level": "Измеренный уровень",
         "Weather station" : "Метеостанция",

@@ -64,13 +64,13 @@
         <v-card-text class="pa-1">
         <div class="weather">
           <div> 
-            <div class="d-flex flex-wrap" v-if="!chartMode">
+            <div class="weather-grid" v-if="!chartMode">
             <!-- Карточка: Температура -->
             <v-sheet
               rounded="lg"
               border
               elevation="1"
-              class="pa-1 flex-grow-1 position-relative"
+              class="pa-2 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div class="d-flex flex-grow-1 flex-nowrap justify-space-between">
@@ -125,7 +125,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-1 flex-grow-1 position-relative"
+              class="pa-2 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div class="link-icon-left chart-link pt-l-4" 
@@ -166,7 +166,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-1 flex-grow-1 position-relative"
+              class="pa-2 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div class="link-icon-left chart-link pt-l-4" 
@@ -207,7 +207,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-1 flex-grow-1 position-relative"
+              class="pa-2 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div class="link-icon-left chart-link pt-l-4" 
@@ -261,7 +261,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-1 flex-grow-1 position-relative"
+              class="pa-2 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
             >
               <div
@@ -285,7 +285,7 @@
                   </div>
                 </div>
 
-<!--                 <v-divider vertical class="mx-2"></v-divider> -->
+                <v-divider vertical class="mx-2"></v-divider>
 
                 <div class="temp-box px-2 text-body-2" style="min-width: 140px;">
                   <div class="d-flex justify-space-between py-1">
@@ -314,7 +314,7 @@
               rounded="lg"
               border
               elevation="1"
-              class="pa-1 flex-grow-1 position-relative"
+              class="pa-2 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
               v-if="hydrometry_is_ready && (show_water_temperature || show_water_level || show_ice_thickness)"
             >
@@ -366,29 +366,51 @@
                   <div class="font-weight-medium">
                     {{ _t('Thickness') }}
                   </div>
-                  <div class="wx-parameter" v-if="!!ice_thickness">
-                    {{ ice_thickness }} 
-                    <span class="text-unit">
-                      {{ ice_thickness_unit }}
-                    </span>
-                  </div>
-                  <div class="changes-block" v-if="!!ice_thickness_per_day">
-                    {{ _t('Per day') }}
-                    <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
-                      {{ ice_thickness_per_day }} {{ ice_thickness_unit }}
-                    </span>
-                  </div>
-                  <div class="changes-block" v-if="!!ice_thickness_per_week">
-                    {{ _t('Per week') }}
-                    <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
-                      {{ ice_thickness_per_week }} {{ ice_thickness_unit }}
-                    </span>
-                  </div>
-                  <div class="changes-block" v-if="!!ice_thickness_per_month">
-                    {{ _t('Per month') }}
-                    <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
-                      {{ ice_thickness_per_month }} {{ ice_thickness_unit }}
-                    </span>
+
+                  <div class="d-flex flex-nowrap justify-space-around align-center">
+                    <div class="temp-box px-2">
+                      <div class="text-caption text-medium-emphasis" 
+                        v-if="!!ice_thickness_local"
+                      >
+                        {{ _t('Measured') }}
+                      </div>
+                      <div class="wx-parameter text-h5 font-weight-bold mb-2" 
+                        v-if="!!ice_thickness_local"
+                      >
+                        {{ ice_thickness_local }} 
+                        <span class="text-unit text-body-2">{{ ice_thickness_unit }}</span>
+                      </div>
+                      <div class="text-caption text-medium-emphasis" v-if="!!ice_thickness_ext">
+                        {{ _t('Third party') }}
+                      </div>
+                      <div class="wx-parameter text-h5 font-weight-bold" v-if="!!ice_thickness_ext">
+                        {{ ice_thickness_ext }} 
+                        <span class="text-unit text-body-2">{{ ice_thickness_unit }}</span>
+                      </div>
+                    </div>
+
+                    <v-divider vertical class="mx-2"></v-divider>
+
+                    <div class="temp-box px-2 text-body-2" style="min-width: 140px;">
+                      <div class="d-flex justify-space-between py-1">
+                        <span class="text-medium-emphasis">{{ _t('Per day') }}:</span>
+                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
+                          {{ ice_thickness_per_day }} {{ ice_thickness_unit }}
+                        </span>
+                      </div>
+                      <div class="d-flex justify-space-between py-1">
+                        <span class="text-medium-emphasis">{{ _t('Per week') }}:</span>
+                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
+                          {{ ice_thickness_per_week }} {{ ice_thickness_unit }}
+                        </span>
+                      </div>
+                      <div class="d-flex justify-space-between py-1">
+                        <span class="text-medium-emphasis">{{ _t('Per month') }}:</span>
+                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
+                          {{ ice_thickness_per_month }} {{ ice_thickness_unit }}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="temp-box" v-if="show_water_level">
@@ -608,32 +630,33 @@
       }
     },
     beforeUnmount() {
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
       document.removeEventListener('online', this.updateConnectionStatus, false);
       document.removeEventListener('offline', this.updateConnectionStatus, false);
       window.removeEventListener('online', this.updateConnectionStatus);
       window.removeEventListener('offline', this.updateConnectionStatus);
     },
-    beforeDestroy() {
-      clearInterval(this.timer);
-    },
     methods: {
       async getWxData() {
         this.loader = true;
         this.networkError = {};
-          try {
-            const response = await axios(CONFIG.weatherUrl);
-            this.wxData = response.data.all.data;
-            this.updated_at = new Date().toLocaleTimeString('ru-RU', {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false
-            });
-            this.updateHistory(response.data.history);
-            this.updateHydrometry(response.data.hydrometry);
-          } catch (error) {
-            this.networkError = error;
-          }
-          this.loader = false;
+        try {
+          const response = await axios(CONFIG.weatherUrl);
+          this.wxData = response.data.all.data;
+          this.updated_at = new Date().toLocaleTimeString('ru-RU', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          });
+          this.updateHistory(response.data.history);
+          this.updateHydrometry(response.data.hydrometry);
+        } catch (error) {
+          this.networkError = error;
+        }
+        this.loader = false;
       },
       async getNews() {
         this.networkError = {};
@@ -701,11 +724,13 @@
       },
       startMeteo() {
         this.showMeteo = !this.showMeteo;
-        if (!this.showMeteo) {
+        if (this.timer) {
           clearInterval(this.timer);
-        } else {
+          this.timer = null;
+        }
+        if (!!this.showMeteo) {
           this.getWxData();
-          this.timer = setInterval(this.getWxData, 300000);
+          this.timer = setInterval(() => this.getWxData(), 300000);
           this.drawer = false;
         }
         this.showChart(null);
@@ -1015,11 +1040,13 @@
       water_level_unit() {
         return this._t(findOrFail(this.hydrometryData, 'levelUnit') ?? CONFIG.defaultLevelUnit);
       },
-      ice_thickness() {
-       return (findOrFail(this.hydrometryData, 'current.ice_thickness_ext') ??
-        findOrFail(this.hydrometryData, 'current.ice_thickness_local')) ?? 
-        (findOrFail(this.hydrometryData, 'latest.ice_thickness_ext') ??
-        findOrFail(this.hydrometryData, 'latest.ice_thickness_local'));
+      ice_thickness_local() {
+       return findOrFail(this.hydrometryData, 'current.ice_thickness_local') ??
+        findOrFail(this.hydrometryData, 'latest.ice_thickness_local');
+      },
+      ice_thickness_external() {
+       return findOrFail(this.hydrometryData, 'current.ice_thickness_ext') ??
+        findOrFail(this.hydrometryData, 'latest.ice_thickness_ext');
       },
       ice_thickness_per_day() {
         let change = findOrFail(this.hydrometryData, 'perDay.ice_thickness');

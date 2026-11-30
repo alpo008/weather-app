@@ -25,6 +25,22 @@ body {
     transition: width 0.5s linear;
 }
 
+.weather-grid {
+  display: grid;
+  /* На телефоне — 1 колонка во всю ширину без вылезания за край,
+     на широком экране — автоматически 2 или 3 колонки шириной от 340px */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.weather-grid > .v-sheet {
+  min-width: 0; /* Защита от вылезания за правый край на узком экране */
+  width: 100%;
+}
+
 .temp-box {
     width: 170px;
     text-align: center;
