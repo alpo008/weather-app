@@ -619,6 +619,9 @@
       window.addEventListener('online', this.updateConnectionStatus);
       window.addEventListener('offline', this.updateConnectionStatus);
 
+      document.addEventListener('resume', this.handleAppResume, false);
+      document.addEventListener('visibilitychange', this.handleAppResume);
+
       if (this.onLine) {
         if(!this.authorized) {
           await this.auth();
@@ -638,6 +641,9 @@
       document.removeEventListener('offline', this.updateConnectionStatus, false);
       window.removeEventListener('online', this.updateConnectionStatus);
       window.removeEventListener('offline', this.updateConnectionStatus);
+
+      document.removeEventListener('resume', this.handleAppResume, false);
+      document.removeEventListener('visibilitychange', this.handleAppResume);
     },
     methods: {
       async getWxData() {
@@ -730,10 +736,20 @@
         }
         if (!!this.showMeteo) {
           this.getWxData();
-          this.timer = setInterval(() => this.getWxData(), 300000);
+          this.timer = setInterval(() => {
+            if(this.onLine) {
+              this.getWxData();
+            }
+          }, 300000);
           this.drawer = false;
         }
         this.showChart(null);
+      },
+      handleAppResume() {
+        // Мгновенно обновляем погоду при разблокировке экрана / возврате в приложение
+        if (this.showMeteo && this.onLine && !document.hidden) {
+          this.getWxData();
+        }
       },
       showChart(wx_param) {
         if (wx_param === null) {
