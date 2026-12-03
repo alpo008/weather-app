@@ -79,6 +79,20 @@ export default {
             }
           };
           break;
+
+        case 'ice_thickness':
+          options.scales.y = {
+            ...options.scales.y, // сохраняем базовые ticks из defaultChartOptions!
+            grid: {
+              color: (ctx) => {
+                if (ctx.tick && ctx.tick.value === 7) {
+                  return 'rgba(6, 212, 182, 0.4)';
+                }
+                return 'rgba(255, 255, 255, 0.08)';
+              }
+            }
+          };
+          break;
       }
       return options;
     }

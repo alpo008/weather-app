@@ -316,10 +316,10 @@
               elevation="1"
               class="pa-2 flex-grow-1 position-relative"
               :color="settings.themeLight ? '#ffffff' : '#1e2229'"
-              v-if="hydrometry_is_ready && (show_water_temperature || show_water_level || show_ice_thickness)"
+              v-if="hydrometry_is_ready && (show_water_temperature || show_water_level)"
             >
               <div class="font-weight-medium">
-                {{ water_block_label }} 
+                {{ _t('Water') }} 
               </div>
               <div class="d-flex flex-grow-1 flex-nowrap justify-space-between">
                 <div class="temp-box" v-if="show_water_temperature">
@@ -357,62 +357,6 @@
                   </div>
                 </div>
 
-                <div class="temp-box" v-if="show_ice_thickness">
-                  <div class="link-icon-left link-icon-top chart-link pt-l-4" 
-                    @click="showChart('ice_thickness')" 
-                    :title="_t('Show chart')"
-                  >
-                  </div>
-                  <div class="font-weight-medium">
-                    {{ _t('Thickness') }}
-                  </div>
-
-                  <div class="d-flex flex-nowrap justify-space-around align-center">
-                    <div class="temp-box px-2">
-                      <div class="text-caption text-medium-emphasis" 
-                        v-if="!!ice_thickness_local"
-                      >
-                        {{ _t('Measured') }}
-                      </div>
-                      <div class="wx-parameter text-h5 font-weight-bold mb-2" 
-                        v-if="!!ice_thickness_local"
-                      >
-                        {{ ice_thickness_local }} 
-                        <span class="text-unit text-body-2">{{ ice_thickness_unit }}</span>
-                      </div>
-                      <div class="text-caption text-medium-emphasis" v-if="!!ice_thickness_ext">
-                        {{ _t('Third party') }}
-                      </div>
-                      <div class="wx-parameter text-h5 font-weight-bold" v-if="!!ice_thickness_ext">
-                        {{ ice_thickness_ext }} 
-                        <span class="text-unit text-body-2">{{ ice_thickness_unit }}</span>
-                      </div>
-                    </div>
-
-                    <v-divider vertical class="mx-2"></v-divider>
-
-                    <div class="temp-box px-2 text-body-2" style="min-width: 140px;">
-                      <div class="d-flex justify-space-between py-1">
-                        <span class="text-medium-emphasis">{{ _t('Per day') }}:</span>
-                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
-                          {{ ice_thickness_per_day }} {{ ice_thickness_unit }}
-                        </span>
-                      </div>
-                      <div class="d-flex justify-space-between py-1">
-                        <span class="text-medium-emphasis">{{ _t('Per week') }}:</span>
-                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
-                          {{ ice_thickness_per_week }} {{ ice_thickness_unit }}
-                        </span>
-                      </div>
-                      <div class="d-flex justify-space-between py-1">
-                        <span class="text-medium-emphasis">{{ _t('Per month') }}:</span>
-                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
-                          {{ ice_thickness_per_month }} {{ ice_thickness_unit }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
                 <div class="temp-box" v-if="show_water_level">
                   <div class="link-icon-right link-icon-top chart-link" 
                     @click="showChart('water_level')" 
@@ -445,6 +389,92 @@
                     <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
                       {{ water_level_per_month }} {{ water_level_unit }}
                     </span>
+                  </div>
+                </div>
+              </div>
+            </v-sheet>
+
+            <!-- Карточка: Лёд -->
+            <v-sheet
+              rounded="lg"
+              border
+              elevation="1"
+              class="pa-2 flex-grow-1 position-relative"
+              :color="settings.themeLight ? '#ffffff' : '#1e2229'"
+              v-if="hydrometry_is_ready && show_ice_thickness"
+            >
+              <div class="font-weight-medium">
+                {{ _t('Ice thickness') }} 
+              </div>
+              <div class="d-flex flex-grow-1 flex-nowrap justify-space-between">
+                <div class="temp-box" v-if="show_ice_thickness">
+                  <div class="link-icon-left link-icon-top chart-link pt-l-4" 
+                    @click="showChart('ice_thickness')" 
+                    :title="_t('Show chart')"
+                  >
+                  </div>
+<!--                   <div class="font-weight-medium">
+                    {{ _t('Thickness') }}
+                  </div> -->
+
+                  <div class="d-flex flex-nowrap justify-space-around align-center">
+                    <div class="temp-box px-2">
+                      <div class="text-caption text-medium-emphasis" 
+                        v-if="!!ice_thickness_local"
+                      >
+                        {{ _t('Measured') }} 
+                        <span v-if="!!ice_thickness_local_date">
+                          &nbsp; {{ '   ( ' + ice_thickness_local_date + ' ) '}}
+                        </span>
+                      </div>
+                      <div class="wx-parameter text-h5 font-weight-bold mb-2" 
+                        v-if="!!ice_thickness_local"
+                      >
+                        {{ ice_thickness_local }} 
+                        <span class="text-unit text-body-2">{{ ice_thickness_unit }}</span>
+                      </div>
+                      <div class="text-caption text-medium-emphasis" v-if="!!ice_thickness_external">
+                        {{ _t('Third party') }}
+                        <span v-if="!!ice_thickness_external_date">
+                          &nbsp; {{ '   ( ' + ice_thickness_external_date + ' ) '}}
+                        </span>
+                      </div>
+                      <div class="wx-parameter text-h5 font-weight-bold" 
+                        v-if="!!ice_thickness_external"
+                      >
+                        {{ ice_thickness_external }} 
+                        <span class="text-unit text-body-2">{{ ice_thickness_unit }}</span>
+                      </div>
+                    </div>
+
+                    <v-divider vertical class="mx-2"></v-divider>
+
+                    <div class="temp-box px-2 text-body-2" style="min-width: 140px;">
+                      <div class="d-flex justify-space-between py-1" 
+                        v-if="ice_thickness_per_day !== null"
+                      >
+                        <span class="text-medium-emphasis">{{ _t('Per day') }}:</span>
+                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
+                          {{ ice_thickness_per_day }} {{ ice_thickness_unit }}
+                        </span>
+                      </div>
+                      <div class="d-flex justify-space-between py-1"
+                        v-if="ice_thickness_per_week !== null"
+                      >
+                        <span class="text-medium-emphasis">{{ _t('Per week') }}:</span>
+                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
+                          {{ ice_thickness_per_week }} {{ ice_thickness_unit }}
+                        </span>
+                      </div>
+                      <div class="d-flex justify-space-between py-1"
+                        v-if="ice_thickness_per_month !== null"
+                      >
+                        <span class="text-medium-emphasis">{{ _t('Per month') }}:</span>
+                        <span class="font-weight-bold" :class="settings.themeLight ? 'text-blue-darken-3' : 'text-light-blue-accent-2'">
+                          {{ ice_thickness_per_month }} {{ ice_thickness_unit }}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -567,7 +597,7 @@
     }
     let pathArr = path.split('.');
     for (let i=0; i < pathArr.length; i++ ) {
-      if (typeof obj[pathArr[i]] === 'undefined') {
+      if (isEmpty(obj) || typeof obj[pathArr[i]] === 'undefined') {
         return null;
       } else {
         obj = obj[pathArr[i]];
@@ -669,6 +699,11 @@
         try {
           const response = await axios.post(CONFIG.newsUrl);
           this.news_image = findOrFail(response, 'data.active_stickers.0.attachments.0.media.path');
+          let news_ticker_message = findOrFail(response, 'data.active_stickers.0.message');
+          let news_ticker_source = findOrFail(response, 'data.active_stickers.0.contact_name');
+          if (news_ticker_message) {
+            this.news_ticker = `⚠️ ${news_ticker_source} : ${news_ticker_message}`;
+          }
           this.news_ticker = findOrFail(response, 'data.active_stickers.0.message');
           if (this.news_image?.length) {
             this.news_image = this.news_image.replace('public', CONFIG.imgUrlReplacementString);
@@ -1013,9 +1048,6 @@
         }
         return this.dirToRumb(this.wind_direction);
       },
-      water_block_label() {
-        return this.show_ice_thickness ? this._t('Ice') : this._t('Water');
-      },
       water_temperature() {
        return findOrFail(this.hydrometryData, 'current.temp_local') ??
         findOrFail(this.hydrometryData, 'current.temp_ext');
@@ -1060,9 +1092,41 @@
        return findOrFail(this.hydrometryData, 'current.ice_thickness_local') ??
         findOrFail(this.hydrometryData, 'latest.ice_thickness_local');
       },
+      ice_thickness_local_date() {
+        let current = findOrFail(this.hydrometryData, 'current');
+        let date;
+        if (current?.ice_thickness_local) {
+          date = current.updated_at ?? current.created_at;
+        } else {
+          let latest = findOrFail(this.hydrometryData, 'latest');
+          if (latest?.ice_thickness_local) {
+            date = latest?.ice_thickness_local_date;
+          }
+        }
+        if (typeof date === 'string' && date.length) {
+          return moment(date).format("DD.MM");
+        }
+        return '';
+      },
       ice_thickness_external() {
        return findOrFail(this.hydrometryData, 'current.ice_thickness_ext') ??
         findOrFail(this.hydrometryData, 'latest.ice_thickness_ext');
+      },
+      ice_thickness_external_date() {
+        let current = findOrFail(this.hydrometryData, 'current');
+        let date;
+        if (current?.ice_thickness_ext) {
+          date = current.updated_at ?? current.created_at;
+        } else {
+          let latest = findOrFail(this.hydrometryData, 'latest');
+          if (latest?.ice_thickness_ext) {
+            date = latest?.ice_thickness_ext_date;
+          }
+        }
+        if (typeof date === 'string' && date.length) {
+          return moment(date).format("DD.MM");
+        }
+        return '';
       },
       ice_thickness_per_day() {
         let change = findOrFail(this.hydrometryData, 'perDay.ice_thickness');
@@ -1418,8 +1482,7 @@
               borderColor: '#a78bfa',
               backgroundColor: 'transparent',
               fill: false,
-              borderWidth: 2,
-              borderDash: [6, 4],
+              borderWidth: 2.5,
               tension: 0.3,
               pointRadius: 0,
               pointHoverRadius: 5,
@@ -1431,7 +1494,8 @@
               borderColor: '#38bdf8',               // Яркий небесно-голубой
               backgroundColor: 'rgba(56, 189, 248, 0.14)',
               fill: true,                           // Заливка только у основного графика
-              borderWidth: 2.5,
+              borderWidth: 2,
+              borderDash: [6, 4],
               tension: 0.3,
               pointRadius: 0,
               pointHoverRadius: 5,

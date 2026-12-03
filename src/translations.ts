@@ -17,6 +17,7 @@ const translations = {
         "Hourly" : "За час",
         "Humidity" : "Влажность",
         "Ice" : "Лёд",
+        "Ice thickness" : "Толщина льда",
         "Illuminance" : "Освещенность",
         "Level": "Уровень",
         "Light theme" : "Светлая тема",
