@@ -5,11 +5,15 @@
         <v-app-bar-nav-icon variant="text" class="toggler" @click.stop="drawer = !drawer">
           &equiv;
         </v-app-bar-nav-icon>
-        <v-toolbar-title class="ticker" v-if="news_ticker?.length"> 
-        <p>
-          {{ news_ticker }}
-        </p>
-        </v-toolbar-title>
+<v-toolbar-title class="ticker" v-if="news_ticker?.length">
+  <div 
+    class="ticker-track" 
+    :style="{ animationDuration: `${Math.max(12, news_ticker.length * 0.22)}s` }"
+  >
+    <span class="ticker-item">{{ news_ticker }}</span>
+    <span class="ticker-item" aria-hidden="true">{{ news_ticker }}</span>
+  </div>
+</v-toolbar-title>
       </v-app-bar>
       <v-navigation-drawer
         v-model="drawer"
@@ -413,9 +417,6 @@
                     :title="_t('Show chart')"
                   >
                   </div>
-<!--                   <div class="font-weight-medium">
-                    {{ _t('Thickness') }}
-                  </div> -->
 
                   <div class="d-flex flex-nowrap justify-space-around align-center">
                     <div class="temp-box px-2">
@@ -423,7 +424,7 @@
                         v-if="!!ice_thickness_local"
                       >
                         {{ _t('Measured') }} 
-                        <span v-if="!!ice_thickness_local_date">
+                        <span v-if="!!ice_thickness_local_date" style="display:inline-block;">
                           &nbsp; {{ '   ( ' + ice_thickness_local_date + ' ) '}}
                         </span>
                       </div>
@@ -435,7 +436,7 @@
                       </div>
                       <div class="text-caption text-medium-emphasis" v-if="!!ice_thickness_external">
                         {{ _t('Third party') }}
-                        <span v-if="!!ice_thickness_external_date">
+                        <span v-if="!!ice_thickness_external_date" style="display:inline-block;">
                           &nbsp; {{ '   ( ' + ice_thickness_external_date + ' ) '}}
                         </span>
                       </div>
@@ -704,7 +705,6 @@
           if (news_ticker_message) {
             this.news_ticker = `⚠️ ${news_ticker_source} : ${news_ticker_message}`;
           }
-          this.news_ticker = findOrFail(response, 'data.active_stickers.0.message');
           if (this.news_image?.length) {
             this.news_image = this.news_image.replace('public', CONFIG.imgUrlReplacementString);
           }

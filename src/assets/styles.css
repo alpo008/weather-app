@@ -191,24 +191,34 @@ body {
 }
 
 /*    R U N N I N G  L I N E    */
-.ticker{
-  height: auto;
-  width:300px;
-  margin:0 auto;
+.ticker {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  /* Мягкое затухание по краям экрана (опционально, смотрится очень аккуратно) */
+  mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
 }
-.ticker p{
-  text-align:center;
-  animation: text 8s infinite linear;
-  padding-left: 1000px;
+
+.ticker-track {
+  display: inline-flex;
+  width: max-content;
   white-space: nowrap;
+  will-change: transform; /* Выносим слой на видеокарту (GPU) телефона */
+  animation: ticker-scroll 15s linear infinite;
 }
-@keyframes text {
-  0%{
-    transform: translate(0, 0);
+
+.ticker-item {
+  padding-right: 60px; /* Отступ между повторами строки */
+}
+
+@keyframes ticker-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
   }
-  
-  100%{
-    transform: translate(-160%, 0);
+  100% {
+    /* Сдвигаем ровно на половину трека (длину одного сообщения) — переход в 0% станет невидимым */
+    transform: translate3d(-50%, 0, 0);
   }
 }
 

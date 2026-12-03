@@ -80,19 +80,25 @@ export default {
           };
           break;
 
-        case 'ice_thickness':
-          options.scales.y = {
-            ...options.scales.y, // сохраняем базовые ticks из defaultChartOptions!
-            grid: {
-              color: (ctx) => {
-                if (ctx.tick && ctx.tick.value === 7) {
-                  return 'rgba(6, 212, 182, 0.4)';
-                }
-                return 'rgba(255, 255, 255, 0.08)';
+          case 'ice_thickness':
+            options.scales.y = {
+              ...options.scales.y,
+              min: 0,
+              ticks: {
+                ...options.scales.y?.ticks,
+                stepSize: 1 // Гарантирует, что тик "7" точно будет на оси Y при росте льда!
+              },
+              grid: {
+                color: (ctx) => {
+                  if (ctx.tick && ctx.tick.value === 3) {
+                    return 'rgba(245, 158, 11, 0.55)'; // Сигнальный янтарный (или 'rgba(244, 63, 94, 0.5)' для красного)
+                  }
+                  return 'rgba(255, 255, 255, 0.08)';
+                },
+                lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 3 ? 1.5 : 1)
               }
-            }
-          };
-          break;
+            };
+            break;
       }
       return options;
     }
