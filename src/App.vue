@@ -573,6 +573,7 @@
 </template>
 
 <script lang="ts">
+  // cordova build android --release -- --packageType=apk
   import axios from "axios";
   import CONFIG from "./config.ts";
   import TRANSLATIONS from "./translations.ts";

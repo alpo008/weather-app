@@ -8,10 +8,8 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-.DS_Store
 dist-ssr
 coverage
-*.local
 
 # Сборка Vite и Cordova (генерируются автоматически)
 dist/
@@ -25,21 +23,27 @@ keys/
 *.keystore
 *.jks
 
+# Временные файлы и кэш ОС / IDE
+.DS_Store
+Thumbs.db
+*.local
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
 src/assets/*.png
 src/assets/*.jpg
 
 /cypress/videos/
 /cypress/screenshots/
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+
+
 
 *.tsbuildinfo
 
