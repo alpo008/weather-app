@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget 
+    id="com.vue.dalembert.app" 
+    version="2.2.5" 
+    android-versionCode="20250" 
+    xmlns="http://w3.org" 
+    xmlns:cdv="http://apache.org"
+>
+    <name>Globus-meteo</name>
+    <description>Meteostation monitor</description>
+    <author email="admin@electromore.ru" href="https://cordova.apache.org">
+        Alexey Pozhidaev
+    </author>
+    <content src="index.html" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <platform name="android">
+    <icon src="assets/mdpi.png" density="mdpi" />
+    <icon src="assets/ldpi.png" density="ldpi" />
+    <icon src="assets/hdpi.png" density="hdpi" />
+    <icon src="assets/xhdpi.png" density="xhdpi" />
+    <icon src="assets/xxhdpi.png" density="xxhdpi" />
+    <icon src="assets/xxxhdpi.png" density="xxxhdpi" />
+
+    <preference name="AndroidWindowSplashScreenAnimatedIcon" value="assets/splashscreen.png" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#121418" />
+    <preference name="SplashScreenDelay" value="1200" />
+    <preference name="LoadUrlTimeoutValue" value="70000" />
+
+    
+    <edit-config file="app/src/main/AndroidManifest.xml" mode="merge"  target="/manifest/application" xmlns:android="http://schemas.android.com/apk/res/android">
+        <application android:usesCleartextTraffic="true" />
+    </edit-config>
+</platform>
+</widget>

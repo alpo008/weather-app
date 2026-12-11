@@ -636,7 +636,8 @@
         regData: {},
         errors: {},
         networkError: {},
-        deviceIsOnline: true
+        deviceIsOnline: true,
+        appVersion: __APP_VERSION__
       }
     },
     async mounted() {
@@ -662,6 +663,7 @@
           this.getNews();
         }
       }
+      console.log(this.appVersion)
     },
     beforeUnmount() {
       if (this.timer) {

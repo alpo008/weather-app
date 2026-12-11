@@ -9,10 +9,21 @@ lerna-debug.log*
 
 node_modules
 .DS_Store
-dist
 dist-ssr
 coverage
 *.local
+
+# Сборка Vite и Cordova (генерируются автоматически)
+dist/
+www/
+platforms/
+plugins/
+
+# Секретные ключи подписи APK (никогда не коммитить!)
+build.json
+keys/
+*.keystore
+*.jks
 
 src/assets/*.png
 src/assets/*.jpg
