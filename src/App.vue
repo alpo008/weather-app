@@ -1157,9 +1157,6 @@
         }
         return true;
       },
-      hydrometry_is_ready() {
-        return !isEmpty(this.hydrometryData);
-      },
       temperature_history() {
         let temperatureHistory = findOrFail(this.historyData, 'outdoor.temperature.list');
         let labels = [];
@@ -1486,7 +1483,7 @@
               tension: 0.3,
               pointRadius: 0,
               pointHoverRadius: 5,
-              spanGaps: 1000 * 60 * 60 * 72 
+              spanGaps: true 
             },
             {
               data: externalThicknessDataset,

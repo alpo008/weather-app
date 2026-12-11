@@ -31,6 +31,10 @@ export default {
     chartOptions() {
       // Глубокая копия: гарантирует, что defaultChartOptions никогда не мутируется!
       const options = structuredClone(defaultChartOptions);
+      options.scales.x.ticks.callback = function(value) {
+        const label = this.getLabelForValue(value);
+        return label ? label.split(' ')[0] : '';
+      };
 
       switch(this.type) {
         case 'pressure':
@@ -90,12 +94,12 @@ export default {
               },
               grid: {
                 color: (ctx) => {
-                  if (ctx.tick && ctx.tick.value === 3) {
+                  if (ctx.tick && ctx.tick.value === 8) {
                     return 'rgba(245, 158, 11, 0.55)'; // Сигнальный янтарный (или 'rgba(244, 63, 94, 0.5)' для красного)
                   }
                   return 'rgba(255, 255, 255, 0.08)';
                 },
-                lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 3 ? 1.5 : 1)
+                lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 8 ? 1.5 : 1)
               }
             };
             break;
